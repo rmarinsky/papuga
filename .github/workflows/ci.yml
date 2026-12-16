@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: macos-15
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","macOS","mbp"]') || 'macos-15' }}
     env:
       SWIFTPM_PACKAGES_PATH: ${{ github.workspace }}/.ci/SourcePackages
     steps:
@@ -30,7 +30,7 @@ jobs:
         run: bash scripts/check-ci-workflow.sh
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer
+        run: if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer; fi
 
       - name: Fingerprint Xcode
         id: xcode
